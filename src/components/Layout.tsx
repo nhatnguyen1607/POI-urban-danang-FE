@@ -17,7 +17,7 @@ const layoutCopy = {
     logout: 'Đăng xuất', login: 'Đăng nhập', guest: 'Khách trải nghiệm',
     openMenu: 'Mở điều hướng', closeMenu: 'Đóng điều hướng',
     nav: {
-      urbanAgent: 'Urban Agent', discovery: 'Khám phá', saved: 'Chuyến đi đã lưu',
+      urbanAgent: 'NaviGo', discovery: 'Khám phá', saved: 'Chuyến đi đã lưu',
       preferences: 'Sở thích', feedback: 'Phản hồi', sellerAnalytics: 'Phân tích vị trí',
       businessProfile: 'Hồ sơ địa điểm', adminOverview: 'Tổng quan', modelMetrics: 'Chỉ số mô hình',
     },
@@ -28,7 +28,7 @@ const layoutCopy = {
     logout: 'Sign out', login: 'Sign in', guest: 'Guest preview',
     openMenu: 'Open navigation', closeMenu: 'Close navigation',
     nav: {
-      urbanAgent: 'Urban Agent', discovery: 'Discover', saved: 'Saved trips',
+      urbanAgent: 'NaviGo', discovery: 'Discover', saved: 'Saved trips',
       preferences: 'Preferences', feedback: 'Feedback', sellerAnalytics: 'Location analytics',
       businessProfile: 'Business profile', adminOverview: 'Overview', modelMetrics: 'Model metrics',
     },
@@ -96,7 +96,7 @@ export default function Layout() {
   return (
     <div className="ua-product-shell">
       <aside className="ua-app-sidebar">
-        <Link to="/" className="ua-brand-home-link" aria-label="UrbanAgent Home">
+        <Link to="/" className="ua-brand-home-link" aria-label="NaviGo Home">
           <BrandMark />
         </Link>
         {role && <span className="ua-role-label">{copy.roles[role]}</span>}
@@ -104,7 +104,7 @@ export default function Layout() {
       </aside>
 
       <header className="ua-mobile-header">
-        <Link to="/" className="ua-brand-home-link" aria-label="UrbanAgent Home">
+        <Link to="/" className="ua-brand-home-link" aria-label="NaviGo Home">
           <BrandMark />
         </Link>
         <button type="button" className="ua-icon-button" onClick={() => setMobileOpen(true)} aria-label={copy.openMenu} aria-expanded={mobileOpen}>
@@ -117,7 +117,7 @@ export default function Layout() {
           <button className="ua-mobile-drawer__scrim" aria-label={copy.closeMenu} onClick={() => setMobileOpen(false)} />
           <aside className="ua-mobile-drawer__panel">
             <div className="ua-mobile-drawer__head">
-              <Link to="/" onClick={() => setMobileOpen(false)} className="ua-brand-home-link" aria-label="UrbanAgent Home">
+              <Link to="/" onClick={() => setMobileOpen(false)} className="ua-brand-home-link" aria-label="NaviGo Home">
                 <BrandMark />
               </Link>
               <button type="button" className="ua-icon-button" onClick={() => setMobileOpen(false)} aria-label={copy.closeMenu}><X size={21} /></button>

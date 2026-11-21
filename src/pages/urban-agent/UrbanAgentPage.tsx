@@ -479,7 +479,7 @@ function formatCurrentWeather(weather: any, waitingText: string, language: 'vi' 
 const copy = {
   vi: {
     heroBadge: 'Lịch trình thông minh cho Đà Nẵng',
-    title: 'UrbanAgent',
+    title: 'NaviGo',
     subtitle:
       'Tìm địa điểm hợp sở thích, sắp xếp lịch trình theo từng ngày và theo dõi chuyến đi trên bản đồ.',
     travelerTitle: 'Khách đi chơi',
@@ -542,7 +542,7 @@ const copy = {
   },
   en: {
     heroBadge: 'Smart itineraries for Da Nang',
-    title: 'UrbanAgent',
+    title: 'NaviGo',
     subtitle:
       'Find places that fit your preferences, organize each day, and follow the trip on a map.',
     travelerTitle: 'Traveler',
@@ -1504,7 +1504,7 @@ export default function UrbanAgentPage() {
       return;
     }
     const requestId = ++routeRequestIdRef.current;
-    const canRoute = await requireAuthFor('Đăng nhập để xem tuyến đường bộ tham khảo trong UrbanAgent.');
+    const canRoute = await requireAuthFor('Đăng nhập để xem tuyến đường bộ tham khảo trong NaviGo.');
     if (!canRoute || requestId !== routeRequestIdRef.current) return;
 
     setRouteLoadingId(destination.id);
@@ -1616,7 +1616,7 @@ export default function UrbanAgentPage() {
             <div>
               <h2 className="text-xl font-semibold text-slate-950">Lên lịch trình Đà Nẵng</h2>
               <p className="text-sm leading-6 text-slate-600">
-                Chọn ngày đi, thời gian rảnh và sở thích; UrbanAgent sẽ gợi ý điểm phù hợp rồi xếp thành lịch trình có thể theo được.
+                Chọn ngày đi, thời gian rảnh và sở thích; NaviGo sẽ gợi ý điểm phù hợp rồi xếp thành lịch trình có thể theo được.
               </p>
             </div>
           </div>

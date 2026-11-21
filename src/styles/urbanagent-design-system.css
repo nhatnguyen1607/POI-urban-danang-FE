@@ -225,30 +225,33 @@ body {
   line-height: 1.1;
 }
 
-.ua-brand-mark__icon {
-  display: inline-grid;
+.ua-brand-mark__logo {
+  display: block;
   width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(135deg, var(--ua-blue-500), var(--ua-blue-600));
-  color: white;
-  box-shadow: 0 10px 24px rgba(7, 103, 200, 0.2);
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
+
+.ua-brand-mark__text { min-width: 0; }
+.ua-brand-mark strong { display: block; font-size: 20px; font-weight: 700; }
+.ua-mobile-header .ua-brand-mark__logo { width: 32px; height: 36px; }
+.ua-mobile-header .ua-brand-mark small { display: none; }
 
 .ua-brand-mark small {
   display: block;
   margin-top: 4px;
   color: var(--ua-text-muted);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .ua-brand-mark--inverse { color: white; }
+.ua-brand-mark--inverse .ua-brand-mark__logo { border-radius: 6px; background: white; }
 .ua-brand-mark--inverse small { color: rgba(255, 255, 255, 0.72); }
-.ua-brand-mark--compact .ua-brand-mark__icon { width: 36px; height: 36px; }
+.ua-brand-mark--compact .ua-brand-mark__logo { width: 32px; height: 36px; }
 
 .ua-role-label {
   margin: 20px 8px 8px;

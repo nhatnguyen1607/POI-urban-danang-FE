@@ -43,7 +43,7 @@ export default function AdminApp() {
   if (redirects[pathname]) return <Navigate to={redirects[pathname]} replace />;
 
   const pages: Record<string, ReactNode> = {
-    '/admin': <AdminPage title={{ vi: 'Tổng quan', en: 'Overview' }} description={{ vi: 'Theo dõi dữ liệu, hoạt động và trạng thái UrbanAgent.', en: 'Monitor UrbanAgent data, activity, and service status.' }}><AdminOverview snapshot={snapshot} refresh={refresh} /></AdminPage>,
+    '/admin': <AdminPage title={{ vi: 'Tổng quan', en: 'Overview' }} description={{ vi: 'Theo dõi dữ liệu, hoạt động và trạng thái NaviGo.', en: 'Monitor NaviGo data, activity, and service status.' }}><AdminOverview snapshot={snapshot} refresh={refresh} /></AdminPage>,
     '/admin/users': <AdminPage title={{ vi: 'Người dùng', en: 'Users' }} description={{ vi: 'Quản trị tài khoản qua nguồn dữ liệu được phân quyền.', en: 'Manage accounts through authorized data sources.' }}><AdminUsers /></AdminPage>,
     '/admin/poi': <AdminPage title={{ vi: 'POI & Dữ liệu', en: 'POI & Data' }} description={{ vi: 'Theo dõi canonical POI, candidate, temporary places và data sync.', en: 'Monitor canonical POIs, candidates, temporary places, and data sync.' }}><AdminPoi snapshot={snapshot} /></AdminPage>,
     '/admin/trips': <AdminPage title={{ vi: 'Lịch trình', en: 'Trips' }} description={{ vi: 'Theo dõi trip, saved trip và trạng thái lộ trình.', en: 'Inspect trips, saved trips, and route status.' }}><AdminTrips /></AdminPage>,

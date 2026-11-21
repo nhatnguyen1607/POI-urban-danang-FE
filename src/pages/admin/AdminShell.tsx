@@ -138,7 +138,7 @@ export function AdminShell({
       <div className="ua-admin-sidebar__account">
         <div className="ua-admin-avatar" aria-hidden="true">{(user?.displayName || user?.email || 'UA').slice(0, 2).toUpperCase()}</div>
         <div>
-          <strong>{user?.displayName || 'UrbanAgent Admin'}</strong>
+          <strong>{user?.displayName || 'NaviGo Admin'}</strong>
           <span>{user?.email || (language === 'vi' ? 'Phiên quản trị' : 'Admin session')}</span>
         </div>
         <button type="button" className="ua-admin-icon-button" onClick={() => void handleSignOut()} title={language === 'vi' ? 'Đăng xuất' : 'Sign out'} aria-label={language === 'vi' ? 'Đăng xuất' : 'Sign out'}>
@@ -163,7 +163,7 @@ export function AdminShell({
             <Menu size={19} />
           </button>
           <div className="ua-admin-topbar__title">
-            <strong>UrbanAgent AI Admin</strong>
+            <strong>NaviGo Admin</strong>
             <span>{language === 'vi' ? 'Không gian vận hành' : 'Operations workspace'}</span>
           </div>
           <Link className="ua-admin-view-product" to="/urban-agent">

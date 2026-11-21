@@ -90,7 +90,7 @@ export function LoginPage() {
 
   return (
     <AuthShell
-      badge="Danang UrbanAgent"
+      badge="NaviGo"
       title={mode === 'login' ? 'Đăng nhập tài khoản' : 'Đăng kí tài khoản'}
       subtitle="Lưu lịch trình, phản hồi và phân tích kinh doanh theo đúng vai trò của bạn."
     >
@@ -244,7 +244,7 @@ export function RoleSelectionPage() {
         <button onClick={() => chooseRole('customer')} className="rounded-xl border border-cyan-100 bg-cyan-50 p-5 text-left transition hover:border-cyan-300 hover:bg-cyan-100">
           <UserRound className="mb-4 text-cyan-700" size={28} />
           <h2 className="text-lg font-bold text-slate-950">Khách du lịch</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">Chat với Urban Agent, xem bản đồ lịch trình, chọn sở thích và gửi phản hồi nhanh.</p>
+          <p className="mt-2 text-sm leading-6 text-slate-600">Chat với NaviGo, xem bản đồ lịch trình, chọn sở thích và gửi phản hồi nhanh.</p>
         </button>
         <button onClick={() => chooseRole('seller')} className="rounded-xl border border-emerald-100 bg-emerald-50 p-5 text-left transition hover:border-emerald-300 hover:bg-emerald-100">
           <BriefcaseBusiness className="mb-4 text-emerald-700" size={28} />
@@ -279,13 +279,13 @@ function AuthShell({ badge, title, subtitle, children }: { badge: string; title:
             </div>
 
             <div className="max-w-2xl">
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-cyan-100">Danang UrbanAgent</p>
+              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-cyan-100">NaviGo</p>
               <h1 className="text-5xl font-bold leading-tight">Trợ lý đô thị thông minh cho Đà Nẵng</h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-100">
                 Tạo lịch trình, chọn vị trí kinh doanh và quản trị dữ liệu AI trong một không gian gọn gàng, có ngữ cảnh.
               </p>
               <div className="mt-8 grid max-w-xl gap-3 sm:grid-cols-3">
-                {['Urban Agent', 'Site Insight', 'AI Control'].map((item) => (
+                {['NaviGo', 'Site Insight', 'AI Control'].map((item) => (
                   <div key={item} className="rounded-lg border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold backdrop-blur">
                     {item}
                   </div>

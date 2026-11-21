@@ -19,14 +19,14 @@ export default function DashboardPage() {
         title: 'Tìm một nơi bạn muốn ghé',
         subtitle: 'Tìm quán, địa danh hoặc một địa chỉ cụ thể, rồi thêm thẳng vào chuyến đi đang lên kế hoạch.',
         searchTitle: 'Tìm kiếm địa điểm',
-        searchSubtitle: 'Một ô tìm kiếm cho cả địa điểm UrbanAgent và địa chỉ ngoài danh sách.',
+        searchSubtitle: 'Một ô tìm kiếm cho cả địa điểm NaviGo và địa chỉ ngoài danh sách.',
       }
     : {
         badge: 'Explore Da Nang',
         title: 'Find somewhere worth visiting',
         subtitle: 'Search venues, landmarks, or a precise address, then add it directly to your current trip.',
         searchTitle: 'Place search',
-        searchSubtitle: 'One search box for UrbanAgent places and addresses outside the catalog.',
+        searchSubtitle: 'One search box for NaviGo places and addresses outside the catalog.',
       };
 
   const addToTrip = async (destination: SearchDestination) => {

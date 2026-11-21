@@ -46,7 +46,7 @@ function AdminGuardMessage({
     <main className="ua-admin-access-state" data-admin-auth-state={state}>
       <section>
         <span className="ua-admin-access-state__icon"><ShieldX size={28} /></span>
-        <p className="ua-admin-access-state__eyebrow">UrbanAgent Admin</p>
+        <p className="ua-admin-access-state__eyebrow">NaviGo Admin</p>
         <h1>{forbidden
           ? (language === 'vi' ? 'Bạn không có quyền truy cập khu vực quản trị.' : 'You do not have access to the Admin workspace.')
           : authRequired
@@ -56,7 +56,7 @@ function AdminGuardMessage({
           ? (language === 'vi' ? 'Tài khoản Firebase hiện tại không có custom claim admin.' : 'The current Firebase account does not have the Admin custom claim.')
           : (language === 'vi' ? 'Dữ liệu quản trị chưa được tải. Bạn có thể thử xác minh lại.' : 'No Admin data was loaded. You can retry verification.')}</p>
         <div className="ua-admin-access-state__actions">
-          <Link to="/urban-agent">{language === 'vi' ? 'Quay lại UrbanAgent' : 'Back to UrbanAgent'}</Link>
+          <Link to="/urban-agent">{language === 'vi' ? 'Quay lại NaviGo' : 'Back to NaviGo'}</Link>
           {!forbidden && !authRequired && (
             <button type="button" onClick={retry}><RefreshCw size={16} />{language === 'vi' ? 'Thử lại' : 'Retry'}</button>
           )}

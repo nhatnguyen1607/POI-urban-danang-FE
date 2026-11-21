@@ -93,7 +93,7 @@ function throwApiError(response: Response, text: string): never {
   const message = response.status === 429
     ? `Bạn đang gửi yêu cầu quá nhanh. Vui lòng thử lại sau${retryAfter ? ` ${retryAfter} giây` : ' ít giây'}.`
     : response.status === 503
-      ? `UrbanAgent đang có nhiều yêu cầu cùng lúc. Vui lòng thử lại sau${retryAfter ? ` ${retryAfter} giây` : ''}.`
+      ? `NaviGo đang có nhiều yêu cầu cùng lúc. Vui lòng thử lại sau${retryAfter ? ` ${retryAfter} giây` : ''}.`
     : payload?.message || (typeof payload?.error === 'object' ? payload.error.message : null) || payload?.details || code
       || `API Error: ${response.status} ${response.statusText}`;
   throw new ApiClientError(message, response.status, code);

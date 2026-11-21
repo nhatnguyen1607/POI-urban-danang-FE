@@ -99,7 +99,7 @@ export default function LandingPage() {
     <div className="ua-public overflow-x-clip bg-white text-[var(--ua-navy-950)]">
       <header className={`ua-public-header${scrolled ? ' is-solid' : ''}`}>
         <div className="ua-container flex h-20 items-center justify-between">
-          <Link to="/" aria-label="Trang chủ UrbanAgent"><BrandMark showTagline={false} /></Link>
+          <Link to="/" aria-label="Trang chủ NaviGo"><BrandMark showTagline={false} /></Link>
           <nav className="hidden items-center gap-9 lg:flex" aria-label="Điều hướng chính">
             <a href="#explore">Khám phá</a><a href="#ai-planner">AI Planner</a><a href="#experiences">Trải nghiệm</a>
             <a href="#for-business">Doanh nghiệp</a><a href="#about">Giới thiệu</a>
@@ -114,7 +114,7 @@ export default function LandingPage() {
               </select>
             </label>
             <Link to={user ? '/urban-agent' : '/login'} className="ua-public-signin">{user ? 'Mở chuyến đi' : 'Đăng nhập'}</Link>
-            <button type="button" onClick={() => openPlanner()} className="ua-public-header-cta"><Sparkles size={16} /> Hỏi UrbanAgent</button>
+            <button type="button" onClick={() => openPlanner()} className="ua-public-header-cta"><Sparkles size={16} /> Hỏi NaviGo</button>
           </div>
           <button type="button" onClick={() => setMenuOpen(true)} className="ua-icon-button ua-public-menu-button" aria-label="Mở menu"><Menu size={21} /></button>
         </div>
@@ -123,7 +123,7 @@ export default function LandingPage() {
       {menuOpen && (
         <div className="fixed inset-0 z-[70] bg-[var(--ua-navy-950)]/40 sm:hidden" onClick={() => setMenuOpen(false)}>
           <nav className="ml-auto flex h-full w-[min(88vw,340px)] flex-col bg-white p-5 shadow-2xl" aria-label="Menu di động" onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-center justify-between"><Link to="/" onClick={() => setMenuOpen(false)} className="ua-brand-home-link" aria-label="UrbanAgent Home"><BrandMark showTagline={false} /></Link><button type="button" className="ua-icon-button" onClick={() => setMenuOpen(false)} aria-label="Đóng menu"><X size={20} /></button></div>
+            <div className="flex items-center justify-between"><Link to="/" onClick={() => setMenuOpen(false)} className="ua-brand-home-link" aria-label="NaviGo Home"><BrandMark showTagline={false} /></Link><button type="button" className="ua-icon-button" onClick={() => setMenuOpen(false)} aria-label="Đóng menu"><X size={20} /></button></div>
             <label className="ua-public-language mt-7 w-fit">
               <Languages size={15} aria-hidden="true" />
               <span>{language === 'vi' ? 'Ngôn ngữ' : 'Language'}</span>
@@ -135,7 +135,7 @@ export default function LandingPage() {
             <div className="mt-10 grid gap-2">
               {[['Khám phá', '#explore'], ['AI Planner', '#ai-planner'], ['Trải nghiệm', '#experiences'], ['Doanh nghiệp', '#for-business'], ['Giới thiệu', '#about']].map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)} className="rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-[var(--ua-soft-sky)]">{label}</a>)}
             </div>
-            <button type="button" onClick={() => openPlanner()} className="ua-public-header-cta mt-auto"><Sparkles size={16} /> Hỏi UrbanAgent</button>
+            <button type="button" onClick={() => openPlanner()} className="ua-public-header-cta mt-auto"><Sparkles size={16} /> Hỏi NaviGo</button>
           </nav>
         </div>
       )}
@@ -151,7 +151,7 @@ export default function LandingPage() {
             <div className="max-w-[560px]">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#1597E5]/25 bg-white/80 px-4 py-1.5 text-[12px] font-semibold tracking-[0.14em] text-[#0767C8] backdrop-blur"><Sparkles size={14} /> TRỢ LÝ AI KHÁM PHÁ ĐÀ NẴNG</span>
               <h1 className="mt-7 text-[46px] font-semibold leading-[1.05] text-[#0E2038] sm:text-[62px]">Khám phá Đà Nẵng.<span className="block bg-gradient-to-r from-[#1597E5] via-[#0767C8] to-[#12B9B0] bg-clip-text font-medium italic text-transparent">Theo cách của bạn.</span></h1>
-              <p className="mt-6 max-w-[470px] text-[17px] leading-relaxed text-[#607086]">Hãy nói điều bạn muốn làm. UrbanAgent kết hợp sở thích, vị trí, thời gian và dữ liệu địa phương thành một lịch trình cá nhân hóa có thể dùng ngay.</p>
+              <p className="mt-6 max-w-[470px] text-[17px] leading-relaxed text-[#607086]">Hãy nói điều bạn muốn làm. NaviGo kết hợp sở thích, vị trí, thời gian và dữ liệu địa phương thành một lịch trình cá nhân hóa có thể dùng ngay.</p>
               <div className="mt-9 flex flex-wrap items-center gap-4">
                 <button type="button" onClick={() => openPlanner()} className="ua-hero-primary">Lên kế hoạch <ArrowRight size={16} /></button>
                 <a href="#ai-planner" className="ua-hero-secondary"><span><Play size={14} /></span> Xem cách hoạt động</a>
@@ -161,9 +161,9 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="planner" className="relative z-10 mx-auto -mt-[170px] w-[calc(100%-2rem)] max-w-[1180px] rounded-[24px] bg-white p-5 shadow-[0_30px_70px_-20px_rgba(14,32,56,0.25)] ring-1 ring-[#0E2038]/5 sm:p-7" aria-label="UrbanAgent AI Planner">
+        <section id="planner" className="relative z-10 mx-auto -mt-[170px] w-[calc(100%-2rem)] max-w-[1180px] rounded-[24px] bg-white p-5 shadow-[0_30px_70px_-20px_rgba(14,32,56,0.25)] ring-1 ring-[#0E2038]/5 sm:p-7" aria-label="NaviGo Planner">
           <div className="flex flex-wrap gap-1.5 border-b border-[#0E2038]/8 pb-4">
-            <button type="button" className="ua-planner-tab is-active"><Sparkles size={16} /> Hỏi UrbanAgent</button>
+            <button type="button" className="ua-planner-tab is-active"><Sparkles size={16} /> Hỏi NaviGo</button>
             <button type="button" onClick={() => openDiscovery()} className="ua-planner-tab"><MapPin size={16} /> Khám phá địa điểm</button>
             <button type="button" onClick={() => navigate('/urban-agent')} className="ua-planner-tab"><Map size={16} /> Chuyến đi</button>
             <button type="button" onClick={() => navigate('/saved')} className="ua-planner-tab"><Heart size={16} /> Đã lưu</button>
@@ -229,9 +229,9 @@ export default function LandingPage() {
               </div>
               <div>
                 <div className="space-y-8">
-                  {[[Brain, 'Hiểu ý định', 'UrbanAgent diễn giải điều bạn thật sự muốn.'], [Route, 'Kết nối địa điểm hợp lý', 'Các điểm được chọn như một phần của cả chuyến đi.'], [CloudSun, 'Thích ứng theo bối cảnh', 'Thời gian, vị trí và sở thích có thể thay đổi kế hoạch.'], [MessageSquareQuote, 'Gợi ý có giải thích', 'Bạn có thể xem vì sao một địa điểm phù hợp.']].map(([Icon, title, text]) => <div key={title as string} className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[#0767C8] shadow-[0_8px_20px_-8px_rgba(7,103,200,0.5)]"><Icon size={20} /></span><div><h3 className="text-[17px] font-semibold">{title as string}</h3><p className="mt-1.5 text-[15px] leading-relaxed text-[#607086]">{text as string}</p></div></div>)}
+                  {[[Brain, 'Hiểu ý định', 'NaviGo diễn giải điều bạn thật sự muốn.'], [Route, 'Kết nối địa điểm hợp lý', 'Các điểm được chọn như một phần của cả chuyến đi.'], [CloudSun, 'Thích ứng theo bối cảnh', 'Thời gian, vị trí và sở thích có thể thay đổi kế hoạch.'], [MessageSquareQuote, 'Gợi ý có giải thích', 'Bạn có thể xem vì sao một địa điểm phù hợp.']].map(([Icon, title, text]) => <div key={title as string} className="flex gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[#0767C8] shadow-[0_8px_20px_-8px_rgba(7,103,200,0.5)]"><Icon size={20} /></span><div><h3 className="text-[17px] font-semibold">{title as string}</h3><p className="mt-1.5 text-[15px] leading-relaxed text-[#607086]">{text as string}</p></div></div>)}
                 </div>
-                <button type="button" onClick={() => openPlanner('Chiều nay tôi muốn ngồi cà phê yên tĩnh gần biển, ăn hải sản rồi đi dạo thư giãn.')} className="ua-hero-primary mt-10">Thử UrbanAgent <ArrowRight size={16} /></button>
+                <button type="button" onClick={() => openPlanner('Chiều nay tôi muốn ngồi cà phê yên tĩnh gần biển, ăn hải sản rồi đi dạo thư giãn.')} className="ua-hero-primary mt-10">Thử NaviGo <ArrowRight size={16} /></button>
               </div>
             </div>
           </div>
@@ -256,15 +256,15 @@ export default function LandingPage() {
         </section>
 
         <section id="about" className="ua-container py-20 lg:py-24">
-          <h2 className="ua-landing-title max-w-[520px]">Vì sao khám phá cùng UrbanAgent?</h2>
+          <h2 className="ua-landing-title max-w-[520px]">Vì sao khám phá cùng NaviGo?</h2>
           <div className="mt-12 grid gap-x-14 gap-y-10 sm:grid-cols-2">
-            {[[Search, 'Không chỉ là tìm kiếm', 'UrbanAgent hiểu cả yêu cầu thay vì chỉ khớp từ khóa.'], [CalendarClock, 'Thiết kế quanh ngày của bạn', 'Gợi ý được kết nối thành lịch trình thực tế.'], [Building2, 'Hiểu địa phương', 'Xây dựng quanh địa điểm và bối cảnh Đà Nẵng.'], [SlidersHorizontal, 'Sở thích của bạn quan trọng', 'Kế hoạch thích ứng theo ngân sách, nhịp đi và phong cách.']].map(([Icon, title, text]) => <div key={title as string} className="flex gap-5"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#DDF3FF] text-[#0767C8]"><Icon size={24} /></span><div><h3 className="text-[18px] font-semibold">{title as string}</h3><p className="mt-2 text-[15px] leading-relaxed text-[#607086]">{text as string}</p></div></div>)}
+            {[[Search, 'Không chỉ là tìm kiếm', 'NaviGo hiểu cả yêu cầu thay vì chỉ khớp từ khóa.'], [CalendarClock, 'Thiết kế quanh ngày của bạn', 'Gợi ý được kết nối thành lịch trình thực tế.'], [Building2, 'Hiểu địa phương', 'Xây dựng quanh địa điểm và bối cảnh Đà Nẵng.'], [SlidersHorizontal, 'Sở thích của bạn quan trọng', 'Kế hoạch thích ứng theo ngân sách, nhịp đi và phong cách.']].map(([Icon, title, text]) => <div key={title as string} className="flex gap-5"><span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-[#DDF3FF] text-[#0767C8]"><Icon size={24} /></span><div><h3 className="text-[18px] font-semibold">{title as string}</h3><p className="mt-2 text-[15px] leading-relaxed text-[#607086]">{text as string}</p></div></div>)}
           </div>
         </section>
 
         <section id="for-business" className="ua-container pb-20 lg:pb-24">
           <div className="grid gap-10 rounded-[28px] bg-gradient-to-br from-[#0E2038] via-[#0B3A6E] to-[#0767C8] p-8 lg:grid-cols-2 lg:items-center lg:p-14">
-            <div><span className="text-[12px] font-semibold tracking-[0.18em] text-[#8FD3FF]">URBANAGENT FOR BUSINESS</span><h2 className="mt-5 text-[30px] font-semibold leading-tight text-white sm:text-[38px]">Hiểu nơi khách hàng của bạn đang ở.</h2><p className="mt-5 max-w-[460px] text-[15px] leading-relaxed text-white/70">So sánh khu vực dựa trên nhu cầu, khả năng tiếp cận, cạnh tranh và hoạt động xung quanh.</p><button type="button" onClick={() => navigate('/seller')} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-medium text-[#0767C8]">Khám phá Business Insights <ArrowRight size={16} /></button></div>
+            <div><span className="text-[12px] font-semibold tracking-[0.18em] text-[#8FD3FF]">NAVIGO FOR BUSINESS</span><h2 className="mt-5 text-[30px] font-semibold leading-tight text-white sm:text-[38px]">Hiểu nơi khách hàng của bạn đang ở.</h2><p className="mt-5 max-w-[460px] text-[15px] leading-relaxed text-white/70">So sánh khu vực dựa trên nhu cầu, khả năng tiếp cận, cạnh tranh và hoạt động xung quanh.</p><button type="button" onClick={() => navigate('/seller')} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[15px] font-medium text-[#0767C8]">Khám phá Business Insights <ArrowRight size={16} /></button></div>
             <div className="rounded-[22px] bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur"><div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5"><Sparkles size={16} className="text-[#1597E5]" /><p className="text-[14px] text-[#0E2038]">“Khảo sát bằng chứng khu vực cho study café tại Đà Nẵng”</p></div><div className="mt-4 flex flex-wrap gap-2.5">{['Tín hiệu sinh viên', 'Cạnh tranh quan sát được', 'Dữ liệu cần xác minh', 'Gần cụm đại học'].map((item) => <span key={item} className="rounded-full bg-[#DDF3FF]/20 px-4 py-2 text-[13px] font-medium text-white ring-1 ring-white/20">{item}</span>)}</div></div>
           </div>
         </section>
@@ -273,7 +273,7 @@ export default function LandingPage() {
           <div className="relative h-[380px] overflow-hidden rounded-[28px] sm:h-[420px]">
             <ResponsiveImage src={asset('golden-bridge-sunset.webp')} alt="Đà Nẵng trong ánh hoàng hôn" className="h-full w-full object-cover" sizes="(min-width: 1280px) 1280px, 100vw" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#0E2038]/85 via-[#0E2038]/55 to-transparent" />
-            <div className="absolute inset-0 flex items-center"><div className="max-w-[560px] p-8 sm:p-14"><span className="text-[12px] font-semibold tracking-[0.18em] text-[#8FD3FF]">SẴN SÀNG KHÁM PHÁ?</span><h2 className="mt-4 text-[30px] font-semibold leading-[1.15] text-white sm:text-[40px]">Trải nghiệm Đà Nẵng tiếp theo bắt đầu bằng một câu hỏi.</h2><div className="mt-8 flex flex-wrap gap-4"><button type="button" onClick={() => openPlanner()} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-[16px] font-medium text-[#0767C8]">Hỏi UrbanAgent <Sparkles size={16} /></button><button type="button" onClick={() => openDiscovery()} className="inline-flex items-center rounded-full px-7 py-4 text-[16px] font-medium text-white ring-1 ring-white/50">Khám phá Đà Nẵng</button></div></div></div>
+            <div className="absolute inset-0 flex items-center"><div className="max-w-[560px] p-8 sm:p-14"><span className="text-[12px] font-semibold tracking-[0.18em] text-[#8FD3FF]">SẴN SÀNG KHÁM PHÁ?</span><h2 className="mt-4 text-[30px] font-semibold leading-[1.15] text-white sm:text-[40px]">Trải nghiệm Đà Nẵng tiếp theo bắt đầu bằng một câu hỏi.</h2><div className="mt-8 flex flex-wrap gap-4"><button type="button" onClick={() => openPlanner()} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-[16px] font-medium text-[#0767C8]">Hỏi NaviGo <Sparkles size={16} /></button><button type="button" onClick={() => openDiscovery()} className="inline-flex items-center rounded-full px-7 py-4 text-[16px] font-medium text-white ring-1 ring-white/50">Khám phá Đà Nẵng</button></div></div></div>
           </div>
         </section>
       </main>
@@ -281,12 +281,12 @@ export default function LandingPage() {
       <footer className="border-t border-[#0E2038]/8 bg-[#FAFCFE]">
         <div className="ua-container py-16">
           <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
-            <div><Link to="/" className="ua-brand-home-link" aria-label="UrbanAgent Home"><BrandMark showTagline={false} /></Link><p className="mt-4 text-[15px] text-[#607086]">Khám phá Đà Nẵng thông minh hơn.</p></div>
+            <div><Link to="/" className="ua-brand-home-link" aria-label="NaviGo Home"><BrandMark showTagline={false} /></Link><p className="mt-4 text-[15px] text-[#607086]">Khám phá Đà Nẵng thông minh hơn.</p></div>
             <FooterColumn title="Khám phá" links={[['Địa điểm', '#explore'], ['Trải nghiệm', '#experiences'], ['AI Planner', '#ai-planner'], ['Đã lưu', '/saved']]} />
-            <FooterColumn title="UrbanAgent" links={[['Giới thiệu', '#about'], ['Cách hoạt động', '#ai-planner'], ['Doanh nghiệp', '#for-business']]} />
+            <FooterColumn title="NaviGo" links={[['Giới thiệu', '#about'], ['Cách hoạt động', '#ai-planner'], ['Doanh nghiệp', '#for-business']]} />
             <FooterColumn title="Sản phẩm" links={[['Lập lịch trình', '/urban-agent'], ['Bản đồ khám phá', '/map-data'], ['Đăng nhập', '/login']]} />
           </div>
-          <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-[#0E2038]/8 pt-6 text-[13px] text-[#607086]"><p>© 2026 UrbanAgent AI.</p><p>Được xây dựng cho Đà Nẵng, Việt Nam.</p></div>
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-[#0E2038]/8 pt-6 text-[13px] text-[#607086]"><p>© 2026 NaviGo.</p><p>Được xây dựng cho Đà Nẵng, Việt Nam.</p></div>
         </div>
       </footer>
     </div>

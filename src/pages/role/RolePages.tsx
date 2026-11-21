@@ -52,7 +52,7 @@ L.Icon.Default.mergeOptions({
 const customerRoleCopy = {
   vi: {
     preferenceTitle: 'Hồ sơ & sở thích',
-    preferenceSubtitle: 'Chọn nhanh bằng chips để Urban Agent cá nhân hóa lịch trình của bạn.',
+    preferenceSubtitle: 'Chọn nhanh bằng chips để NaviGo cá nhân hóa lịch trình của bạn.',
     currentTaste: 'Gu hiện tại',
     savePreferences: 'Lưu sở thích',
     saved: 'Đã lưu thành công.',
@@ -87,7 +87,7 @@ const customerRoleCopy = {
   },
   en: {
     preferenceTitle: 'Profile & preferences',
-    preferenceSubtitle: 'Choose quick chips so Urban Agent can personalize your itineraries.',
+    preferenceSubtitle: 'Choose quick chips so NaviGo can personalize your itineraries.',
     currentTaste: 'Current taste',
     savePreferences: 'Save preferences',
     saved: 'Saved successfully.',

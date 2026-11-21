@@ -57,7 +57,7 @@ export function TravelerRecommendationPanel({
             Địa điểm phù hợp
           </h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
-            Chọn một điểm để UrbanAgent thêm vào chuyến đi và tính toán lại lịch trình. Các lựa chọn bị bỏ qua sẽ không được tự đưa trở lại.
+            Chọn một điểm để NaviGo thêm vào chuyến đi và tính toán lại lịch trình. Các lựa chọn bị bỏ qua sẽ không được tự đưa trở lại.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">

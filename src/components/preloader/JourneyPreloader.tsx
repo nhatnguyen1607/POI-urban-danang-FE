@@ -7,11 +7,11 @@ import './journey-preloader.css';
 const copy: Record<Language, { status: string; announcement: string }> = {
   vi: {
     status: 'Đang chuẩn bị hành trình của bạn',
-    announcement: 'UrbanAgent đang chuẩn bị hành trình của bạn.',
+    announcement: 'NaviGo đang chuẩn bị hành trình của bạn.',
   },
   en: {
     status: 'Preparing your journey',
-    announcement: 'UrbanAgent is preparing your journey.',
+    announcement: 'NaviGo is preparing your journey.',
   },
 };
 

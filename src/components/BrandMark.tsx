@@ -1,5 +1,3 @@
-import { Compass, Sparkles } from 'lucide-react';
-
 export function BrandMark({
   compact = false,
   inverse = false,
@@ -11,13 +9,17 @@ export function BrandMark({
 }) {
   return (
     <div className={`ua-brand-mark${compact ? ' ua-brand-mark--compact' : ''}${inverse ? ' ua-brand-mark--inverse' : ''}`}>
-      <span className="ua-brand-mark__icon relative">
-        <Compass size={20} strokeWidth={2} />
-        <Sparkles className="absolute -right-1 -top-1 text-[var(--ua-aqua)]" size={14} />
-      </span>
+      <img
+        className="ua-brand-mark__logo"
+        src="/assets/brand/navigo-logo.png"
+        alt={compact ? 'NaviGo' : ''}
+        width={40}
+        height={44}
+        decoding="async"
+      />
       {!compact && (
-        <span>
-          <strong>UrbanAgent AI</strong>
+        <span className="ua-brand-mark__text">
+          <strong>NaviGo</strong>
           {showTagline && <small>Explore Da Nang Smarter</small>}
         </span>
       )}

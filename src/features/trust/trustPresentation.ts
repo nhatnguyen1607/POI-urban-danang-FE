@@ -70,7 +70,7 @@ export function availabilityPresentation(trust?: PoiTrust | null) {
   if (state === 'STALE') {
     return { label: 'Thông tin phòng có thể đã thay đổi', detail: 'Bằng chứng khả dụng đã hết thời hạn và không còn được xem là trực tiếp.', tone: 'warning' as const };
   }
-  return { label: 'Chưa xác minh phòng trống', detail: 'UrbanAgent chưa xác minh tình trạng phòng trống.', tone: 'neutral' as const };
+  return { label: 'Chưa xác minh phòng trống', detail: 'NaviGo chưa xác minh tình trạng phòng trống.', tone: 'neutral' as const };
 }
 
 export function trustPresentation(trust?: PoiTrust | null) {
