@@ -113,7 +113,7 @@ export function TravelerFullRouteModal({
           <div className="relative min-h-[340px] border-b border-slate-200 lg:border-b-0 lg:border-r">
             {visibleStops.length ? (
               <MapContainer center={[visibleStops[0].lat, visibleStops[0].lon]} zoom={13} scrollWheelZoom style={{ height: '100%', minHeight: '340px', width: '100%' }}>
-                <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
                 <FullRouteBounds positions={positions.length ? positions : visibleStops.map((point) => [point.lat, point.lon])} />
                 {visibleSegments.map((segment) => {
                   const selected = selectedSegment?.id === segment.id;

@@ -1211,7 +1211,7 @@ export function PoiExperienceLayer({
                 className={pinMode ? 'cursor-crosshair' : undefined}
                 style={{ height: '100%', width: '100%' }}
               >
-                <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <TileLayer attribution="&copy; OpenStreetMap" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
                 <ManualPinPicker active={pinMode} onPick={pickManualLocation} />
                 <FitPoiBounds userPosition={displayPosition} target={targetDestination} routePath={routePath} />
                 {targetDestination && (

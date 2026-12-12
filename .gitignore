@@ -23,4 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 .env
+*firebase-adminsdk*.json
+*service-account*.json
 package-lock.json

@@ -26,6 +26,7 @@ import { apiClient } from '../../utils/apiClient';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useAuth } from '../../auth/useAuth';
 import { TripPreviewDayMap } from './TripPreviewDayMap';
+import { TripGraphExplorer } from './TripGraphExplorer';
 import { TripPreviewStopActions } from './TripPreviewStopActions';
 import { TravelerItineraryViewSwitch, type TravelerItineraryView } from './TravelerItineraryViewSwitch';
 import {
@@ -157,6 +158,7 @@ interface TripPreviewResponse {
   routeSummary?: {
     totalDistanceKm?: number | null;
     totalTravelMinutes?: number | null;
+    travelTimeFullyKnown?: boolean;
     totalStayMinutes?: number | null;
     totalPlanMinutes?: number | null;
     status?: string;
@@ -642,6 +644,8 @@ export default function UrbanAgentPage() {
   const [tripPreview, setTripPreview] = useState<TripPreviewResponse | null>(restoredSession?.tripPreview || null);
   const [editableTripPreview, setEditableTripPreview] = useState<TripPreviewResponse | null>(restoredSession?.editableTripPreview || null);
   const [tripPreviewDirty, setTripPreviewDirty] = useState(Boolean(restoredSession?.tripPreviewDirty));
+  const tripPreviewDirtyRef = useRef(tripPreviewDirty);
+  tripPreviewDirtyRef.current = tripPreviewDirty;
   const [tripEditMessage, setTripEditMessage] = useState(restoredSession?.tripEditMessage || '');
   const [travelerRequestId, setTravelerRequestId] = useState('');
   const [recommendationLoading, setRecommendationLoading] = useState(false);
@@ -1578,7 +1582,10 @@ export default function UrbanAgentPage() {
   const itineraryMoveMinutes = (activeTripPreview?.stops || []).reduce((sum, stop) => (
     sum + Number(stop.travelFromPrevious?.travelDurationMinutes ?? stop.travelFromPrevious?.estimatedMinutes ?? 0)
   ), 0);
-  const totalMoveMinutes = Number(activeTripPreview?.routeSummary?.totalTravelMinutes ?? itineraryMoveMinutes);
+  const routeSummary = activeTripPreview?.routeSummary;
+  const totalMoveMinutes = routeSummary?.travelTimeFullyKnown === false || routeSummary?.totalTravelMinutes === null
+    ? null
+    : Number(routeSummary?.totalTravelMinutes ?? itineraryMoveMinutes);
   const weatherText = formatCurrentWeather(weather, t.waiting, language);
   const previewLoadingLabel = previewPhase === 'discovering'
     ? 'Đang tìm địa điểm phù hợp...'
@@ -1607,7 +1614,7 @@ export default function UrbanAgentPage() {
         </div>
       </section>
 
-      <section className="grid items-start gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
+      <section className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[400px_minmax(0,1fr)]">
         <div className="ua-planner-panel rounded-2xl border border-slate-200 bg-white p-5 shadow-sm xl:sticky xl:top-4">
           <div className="mb-4 flex items-start gap-3">
             <div className="rounded-xl bg-teal-50 p-3 text-teal-800">
@@ -1854,13 +1861,13 @@ export default function UrbanAgentPage() {
         </div>
 
         {role === 'traveler' ? (
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <div className="grid gap-4 md:grid-cols-3">
               <MetricCard icon={<MapPin />} label={t.inPlan} value={activeTripPreview?.stops.length || 0} />
               <MetricCard
                 icon={<Route />}
                 label={t.totalMove}
-                value={`${Math.round(totalMoveMinutes)} ${t.minutes}`}
+                value={totalMoveMinutes === null ? '--' : `${Math.round(totalMoveMinutes)} ${t.minutes}`}
               />
               <MetricCard
                 icon={<CloudSun />}
@@ -2173,6 +2180,7 @@ export default function UrbanAgentPage() {
             </div>
 
             <div id="saved-trips" className="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              {openedSavedItineraryId && import.meta.env.VITE_TRIP_GRAPH_ENABLED !== 'false' && <TripGraphExplorer key={`${openedSavedItineraryId}:${savedItineraries.find(item => item.tripId === openedSavedItineraryId)?.updatedAt || ''}`} tripId={openedSavedItineraryId} selectedStopId={selectedPreviewStopId} dirty={tripPreviewDirty} onApplied={trip => { if (tripPreviewDirtyRef.current) { setSaveMessage('Phương án đã được áp dụng trên máy chủ nhưng bạn vừa sửa lịch trình trên màn hình. Hãy tải lại chuyến đi và kiểm tra trước khi lưu tiếp.'); return; } applySavedTripLifecycleState(trip as SavedItinerary, 'Đã áp dụng phương án; bản trước đó được lưu trong danh sách phương án.'); }} onSelectStop={(stopId, day) => { setSelectedPreviewDay(day); setSelectedPreviewStopId(stopId); setMobilePreviewView('timeline'); }} />}
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold text-slate-950">{t.myTrips}</h2>

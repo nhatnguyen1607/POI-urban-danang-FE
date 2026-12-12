@@ -125,7 +125,7 @@ export function TravelerRouteModal({
             <MapContainer center={center} zoom={13} scrollWheelZoom style={{ height: '100%', width: '100%' }}>
               <TileLayer
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-                url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
               <RouteBounds positions={[...(origin && !illustrative ? [origin] : []), ...positions]} />
               {selectedCoordinates.length > 1 && (

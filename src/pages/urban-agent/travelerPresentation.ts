@@ -3,6 +3,7 @@ const WARNING_LABELS: Record<string, string> = {
   DURATION_ESTIMATED: 'Thời lượng tham quan là ước tính',
   TRAVEL_TIME_ESTIMATED: 'Thời gian di chuyển là ước tính',
   ORIGIN_NOT_PROVIDED: 'Chưa có điểm xuất phát; hệ thống không tự điền vị trí thay thế',
+  ORIGIN_NOT_INCLUDED: 'Chưa tính đường đi đến điểm đầu tiên trong ngày',
   MISSING_ORIGIN: 'Chưa có điểm xuất phát; hệ thống không tự điền vị trí thay thế',
   COORDINATES_UNKNOWN: 'Địa điểm chưa có tọa độ để hiển thị trên bản đồ',
   ADDRESS_UNKNOWN: 'Địa chỉ địa điểm chưa đầy đủ',

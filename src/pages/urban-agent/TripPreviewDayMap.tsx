@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import L from 'leaflet';
 import { AlertCircle, Expand, Loader2, Route } from 'lucide-react';
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
@@ -48,6 +48,8 @@ export function TripPreviewDayMap({
   isVisible,
   onSelectStop,
   onOpenFullRoute,
+  selectedLegStopId,
+  onSelectLeg,
 }: {
   dayStops: TripRoadRouteStop[];
   selectedStopId: string;
@@ -56,7 +58,11 @@ export function TripPreviewDayMap({
   isVisible: boolean;
   onSelectStop: (stopId: string) => void;
   onOpenFullRoute?: () => void;
+  selectedLegStopId?: string;
+  onSelectLeg?: (stopId: string) => void;
 }) {
+  const [tileError, setTileError] = useState(false);
+  const [tileAttempt, setTileAttempt] = useState(0);
   const { segments, loading } = useTripRoadRoutes({ stops: dayStops, transport, authenticated, enabled: true });
   const mappedStops = dayStops
     .slice()
@@ -84,7 +90,7 @@ export function TripPreviewDayMap({
             : 'Cần ít nhất hai điểm có tọa độ để tính tuyến đường.';
 
   return (
-    <div data-active-view={isVisible ? 'map' : 'timeline'} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div data-active-view={isVisible ? 'map' : 'timeline'} className="isolate overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
         <div>
           <h3 className="font-semibold text-slate-950">Bản đồ trong ngày</h3>
@@ -105,7 +111,7 @@ export function TripPreviewDayMap({
         <div className="h-[420px] min-h-[320px]">
           <MapContainer center={positions[0]} zoom={13} scrollWheelZoom style={{ height: '100%', width: '100%' }}>
             <PreviewMapState positions={routePositions.length ? routePositions : positions} selectedPosition={selected ? [selected.poi.lat, selected.poi.lon] : null} />
-            <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            <TileLayer key={tileAttempt} eventHandlers={{ tileerror: () => setTileError(true) }} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
             {segments.map((segment) => {
               const path = segment.status === 'road' ? segment.path : segment.fallbackPath;
               if (path.length < 2) return null;
@@ -113,7 +119,7 @@ export function TripPreviewDayMap({
               return (
                 <Fragment key={segment.id}>
                   {!fallback && <Polyline positions={path} pathOptions={routeCasingOptions()} />}
-                  <Polyline positions={path} pathOptions={routeLineOptions({ dayNumber: segment.dayNumber, fallback })} />
+                  <Polyline positions={path} eventHandlers={{ click: () => onSelectLeg?.(segment.destination.stopId) }} pathOptions={{ ...routeLineOptions({ dayNumber: segment.dayNumber, fallback }), ...(selectedLegStopId === segment.destination.stopId ? { color: '#0f766e', weight: 7 } : {}) }} />
                 </Fragment>
               );
             })}
@@ -125,6 +131,7 @@ export function TripPreviewDayMap({
           </MapContainer>
         </div>
       ) : <div className="flex min-h-[260px] items-center justify-center px-5 text-center text-sm leading-6 text-slate-600">Ngày này chưa có điểm dừng có tọa độ hợp lệ để hiển thị trên bản đồ.</div>}
+      {tileError && <p role="status" className="border-t border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">Một số ô nền bản đồ không tải được từ OpenStreetMap. <button type="button" className="min-h-11 underline" onClick={() => { setTileError(false); setTileAttempt(v => v + 1); }}>Thử tải lại nền bản đồ</button></p>}
       {fallbackCount > 0 && <p className="border-t border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">Đường nét đứt là chặng chưa lấy được tuyến đường bộ, không phải đường đi thực tế. Thời gian di chuyển ước tính chỉ cộng các chặng đã tính thành công.</p>}
     </div>
   );

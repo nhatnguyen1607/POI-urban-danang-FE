@@ -32,7 +32,7 @@ export class ApiClientError extends Error {
 
 const DEFAULT_REQUEST_TIMEOUT_MS = 20_000;
 
-const fetchWithNetworkMessage = async (input: RequestInfo | URL, init: RequestInit = {}) => {
+const fetchWithNetworkMessage = async (input: RequestInfo | URL, init: RequestInit = {}, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS) => {
   const controller = new AbortController();
   let timedOut = false;
   const abortFromCaller = () => controller.abort(init.signal?.reason);
@@ -41,7 +41,7 @@ const fetchWithNetworkMessage = async (input: RequestInfo | URL, init: RequestIn
   const timeout = window.setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, DEFAULT_REQUEST_TIMEOUT_MS);
+  }, timeoutMs);
   try {
     return await fetch(input, { ...init, signal: controller.signal });
   } catch (error) {
@@ -117,15 +117,16 @@ export const apiClient = {
     return JSON.parse(text);
   },
 
-  post: async (endpoint: string, body?: unknown, options?: RequestInit) => {
+  post: async (endpoint: string, body?: unknown, options?: RequestInit & { timeoutMs?: number }) => {
     const url = `${getApiUrl()}${endpoint}`;
     const isFormData = body instanceof FormData;
+    const { timeoutMs, ...requestOptions } = options || {};
     const response = await fetchWithNetworkMessage(url, {
-      ...options,
+      ...requestOptions,
       method: 'POST',
-      headers: await mergeHeaders(isFormData ? undefined : { 'Content-Type': 'application/json' }, options?.headers),
+      headers: await mergeHeaders(isFormData ? undefined : { 'Content-Type': 'application/json' }, requestOptions.headers),
       body: isFormData ? body : JSON.stringify(body),
-    });
+    }, timeoutMs);
 
     const text = await response.text();
     if (!response.ok) {
