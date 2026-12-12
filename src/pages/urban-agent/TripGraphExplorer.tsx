@@ -20,6 +20,7 @@ export function TripGraphExplorer({ tripId, selectedStopId, onSelectStop, dirty,
   const [optionId, setOptionId] = useState('');
   const [optionStopId, setOptionStopId] = useState('');
   const activeStopId = optionId ? optionStopId : selectedStopId;
+  const showingCurrentGraph = graph && (graph.option?.optionId || '') === optionId;
   const selectOption = (id: string) => { if (id === optionId) return; explanationRequest.current += 1; setExplanation(null); setExplainError(''); setExplaining(false); setLoading(true); setError(''); setOptionStopId(''); setOptionId(id); };
   const selectStop = (id: string, day: number) => { if (optionId) setOptionStopId(id); else onSelectStop(id, day); };
   const [mediaOpen, setMediaOpen] = useState(false);
@@ -63,10 +64,20 @@ export function TripGraphExplorer({ tripId, selectedStopId, onSelectStop, dirty,
     {open && <div className="mt-3 text-sm text-slate-700" aria-live="polite">
       {loading && <p>Đang tải chuyến đi đã lưu…</p>}
       {error && <p role="alert">{error} {optionId && <button type="button" className="text-teal-800 underline" onClick={() => { setLoading(true); setError(''); setOptionId(''); }}>Quay về lịch trình hiện tại</button>}</p>}
-      {graph && (graph.option?.optionId || '') === optionId && <><p>Đây là bản đã lưu{graph.updatedAt ? ` · cập nhật ${new Date(graph.updatedAt).toLocaleString('vi-VN')}` : ''}. Các thay đổi chưa lưu không xuất hiện ở đây.</p>
+      {showingCurrentGraph && graph && <><p>Đây là bản đã lưu{graph.updatedAt ? ` · cập nhật ${new Date(graph.updatedAt).toLocaleString('vi-VN')}` : ''}. Các thay đổi chưa lưu không xuất hiện ở đây.</p>
         {graph.needsReplan && <p className="mt-2 text-amber-800">Lịch trình cần được tính lại; thông tin chặng có thể đã cũ.</p>}
         {graph.option && <p className="mt-2 text-amber-800">Đang xem bản chụp “{graph.option.title}”. Bản đồ phương án bên dưới hiển thị bản đang xem; lịch trình bên trên chỉ đổi khi bạn áp dụng.</p>}
-        <TripGraphView key={optionId} nodes={graph.nodes} edges={graph.edges} selectedStopId={activeStopId} onSelectStop={selectStop} options={graph.options || []} optionId={optionId} onSelectOption={selectOption} transport={graph.transport || 'car'} />
+      </>}
+      {graph && (
+        <TripGraphView
+          nodes={graph.nodes} edges={graph.edges}
+          selectedStopId={activeStopId} onSelectStop={selectStop}
+          options={graph.options || []} optionId={optionId} onSelectOption={selectOption}
+          transport={graph.transport || 'car'}
+          message={showingCurrentGraph ? undefined : error || 'Đang tải sơ đồ phương án…'}
+        />
+      )}
+      {showingCurrentGraph && graph && <>
         {(() => { const stop = graph.nodes.find(n => n.stopId === activeStopId); if (!stop) return null; const address = stop.poi?.address; const addressText = typeof address === 'string' ? address : address && typeof address === 'object' ? String(('current' in address && address.current) || ('raw' in address && address.raw) || '') : ''; return <section className="mt-3" aria-label="Chi tiết điểm đang chọn"><h4 className="font-semibold">{stop.label}</h4>{(stop.poi?.category || addressText) && <p>{[stop.poi?.category, addressText].filter(Boolean).join(' · ')}</p>}{stop.arrivalTime && stop.departureTime && <p>{stop.arrivalTime} – {stop.departureTime}</p>}</section>; })()}
         {graph.nodes.find(node => node.stopId && node.stopId === activeStopId) && <button type="button" disabled={explaining} className="mt-3 text-teal-800 underline disabled:opacity-50" onClick={() => void explain({ stopId: activeStopId, ...(optionId ? { optionId } : {}) })}>Xem lý do của điểm đang chọn</button>}
         {activeStopId && (() => { const leg = graph.nodes.find(node => node.stopId === activeStopId)?.travel; if (!leg) return null; return <p className="mt-2 text-xs text-slate-600">Chặng trước điểm này: {leg.travelTimeKnown && typeof leg.travelDurationMinutes === 'number' ? `${leg.travelDurationMinutes} phút` : 'chưa rõ thời gian'} · {leg.distanceKnown && typeof leg.distanceMeters === 'number' ? `${(leg.distanceMeters / 1000).toFixed(1)} km` : 'chưa rõ khoảng cách'} (ước tính từ bản lưu; không xác nhận giao thông hiện tại).</p>; })()}
