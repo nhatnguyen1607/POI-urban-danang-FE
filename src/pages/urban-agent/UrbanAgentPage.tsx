@@ -11,6 +11,7 @@ import {
   Map,
   MapPin,
   Play,
+  Plus,
   Route,
   Save,
   Sparkles,
@@ -533,6 +534,10 @@ const copy = {
     saveFailed: 'Không thể lưu lịch trình.',
     deleteTrip: 'Xóa',
     openTrip: 'Mở',
+    newTrip: 'Lịch trình mới',
+    closeTrip: 'Đóng lịch trình',
+    currentTrip: 'Đang mở',
+    discardTripConfirm: 'Rời lịch trình hiện tại? Những thay đổi chưa lưu sẽ bị bỏ.',
     dayUnit: 'ngày',
     deleteTripConfirm: 'Xóa lịch trình đã lưu này?',
     deleteSuccess: 'Đã xóa lịch trình.',
@@ -596,6 +601,10 @@ const copy = {
     saveFailed: 'Could not save itinerary.',
     deleteTrip: 'Delete',
     openTrip: 'Open',
+    newTrip: 'New itinerary',
+    closeTrip: 'Close itinerary',
+    currentTrip: 'Open now',
+    discardTripConfirm: 'Leave the current itinerary? Unsaved changes will be discarded.',
     dayUnit: 'days',
     deleteTripConfirm: 'Delete this saved trip?',
     deleteSuccess: 'Trip deleted.',
@@ -628,7 +637,7 @@ export default function UrbanAgentPage() {
     ? String((location.state as { landingPrompt: string }).landingPrompt).trim()
     : '';
   const [role] = useState<Role>('traveler');
-  const [query, setQuery] = useState(restoredSession?.query || landingPrompt || roleCopy[role].sample);
+  const [query, setQuery] = useState(restoredSession?.query ?? (landingPrompt || roleCopy[role].sample));
   const [transport, setTransport] = useState(restoredSession?.transport || 'motorbike');
   const [tripStartDate, setTripStartDate] = useState(restoredSession?.tripStartDate || todayIso);
   const [tripDayCount, setTripDayCount] = useState(restoredSession?.tripDayCount || 2);
@@ -673,17 +682,24 @@ export default function UrbanAgentPage() {
   const [bookingGrabId, setBookingGrabId] = useState('');
   const [savedItineraries, setSavedItineraries] = useState<SavedItinerary[]>([]);
   const [openedSavedItineraryId, setOpenedSavedItineraryId] = useState(restoredSession?.openedSavedItineraryId || '');
+  const openedSavedTripRef = useRef(openedSavedItineraryId);
   const [savingItinerary, setSavingItinerary] = useState(false);
   const [tripLifecycleLoading, setTripLifecycleLoading] = useState(false);
   const [savedTripsLoading, setSavedTripsLoading] = useState(false);
   const [deletingTripId, setDeletingTripId] = useState('');
   const [saveMessage, setSaveMessage] = useState('');
   const previewStopRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const tripPromptRef = useRef<HTMLTextAreaElement>(null);
   const recommendationPanelRef = useRef<HTMLDivElement | null>(null);
   const schedulerRequestIdRef = useRef(0);
   const recommendationRequestIdRef = useRef(0);
   const routeRequestIdRef = useRef(0);
   const queuedPlaceProcessedRef = useRef(false);
+
+  const setOpenedTrip = (tripId: string) => {
+    openedSavedTripRef.current = tripId;
+    setOpenedSavedItineraryId(tripId);
+  };
 
   useEffect(() => {
     setTripDayWindows((current) => createTripDayWindows(tripDayCount, defaultStartTime, defaultEndTime, current));
@@ -953,7 +969,7 @@ export default function UrbanAgentPage() {
 
   const applySavedTripLifecycleState = (savedTrip: SavedItinerary, message: string) => {
     setSavedItineraries((items) => [savedTrip, ...items.filter((item) => item.tripId !== savedTrip.tripId)]);
-    setOpenedSavedItineraryId(savedTrip.tripId);
+    setOpenedTrip(savedTrip.tripId);
     setMustIncludePoiIds(savedTrip.includedPoiIds || []);
     setExcludePoiIds(savedTrip.excludedPoiIds || []);
     setTemporaryPlaces(temporaryPlacesFromRequest(savedTrip.request));
@@ -1378,7 +1394,7 @@ export default function UrbanAgentPage() {
       const savedTrip = result?.data?.trip as SavedItinerary | undefined;
       if (savedTrip) {
         setSavedItineraries((items) => [savedTrip, ...items.filter((item) => item.tripId !== savedTrip.tripId)]);
-        setOpenedSavedItineraryId(savedTrip.tripId);
+        setOpenedTrip(savedTrip.tripId);
       }
       setTripPreviewDirty(false);
       setTripEditMessage('');
@@ -1391,6 +1407,9 @@ export default function UrbanAgentPage() {
   };
 
   const openSavedItinerary = async (saved: SavedItinerary) => {
+    if (plannerBusy || openedSavedTripRef.current === saved.tripId) return;
+    if (hasUnsavedTripEdits && !window.confirm(t.discardTripConfirm)) return;
+    setTripLifecycleLoading(true);
     setSaveMessage('');
     try {
       const response = await apiClient.get(`/api/v2/trips/${saved.tripId}`);
@@ -1435,11 +1454,66 @@ export default function UrbanAgentPage() {
             : 'This itinerary has saved changes and needs to be recalculated.'
           : '',
       );
-      setOpenedSavedItineraryId(loaded.tripId);
+      setOpenedTrip(loaded.tripId);
       setSaveMessage(t.savedOpened);
     } catch (error) {
       setSaveMessage(error instanceof Error ? error.message : language === 'vi' ? 'Không mở được lịch trình đã lưu.' : 'Could not open saved trip.');
+    } finally {
+      setTripLifecycleLoading(false);
     }
+  };
+
+  const resetTripPlanner = () => {
+    setOpenedTrip('');
+    setQuery('');
+    setTransport('motorbike');
+    setTripStartDate(todayIso());
+    setTripDayCount(2);
+    setDefaultStartTime('09:00');
+    setDefaultEndTime('20:00');
+    setTripDayWindows(createTripDayWindows(2, '09:00', '20:00'));
+    setPace('balanced');
+    setMaxStopsPerDay(3);
+    setMustIncludePoiIds([]);
+    setExcludePoiIds([]);
+    setTemporaryPlaces([]);
+    setTripPreview(null);
+    setEditableTripPreview(null);
+    setTripPreviewDirty(false);
+    setTripEditMessage('');
+    setTravelerRequestId('');
+    setTravelerRecommendations([]);
+    setRecommendationsRequested(false);
+    setRecommendationPanelOpen(false);
+    setRecommendationError('');
+    setPreviewError('');
+    setError('');
+    setSaveMessage('');
+    setSelectedPreviewDay(1);
+    setSelectedPreviewStopId('');
+    setMobilePreviewView('timeline');
+    closeRouteModal();
+    setFullRouteModalOpen(false);
+  };
+
+  const startNewItinerary = () => {
+    if (plannerBusy) return;
+    if (hasUnsavedTripEdits && !window.confirm(t.discardTripConfirm)) return;
+    resetTripPlanner();
+    tripPromptRef.current?.focus();
+  };
+
+  const onTripOptionApplied = (value: unknown) => {
+    const savedTrip = value as SavedItinerary;
+    if (savedTrip.tripId !== openedSavedTripRef.current) {
+      setSavedItineraries((items) => items.map((item) => item.tripId === savedTrip.tripId ? savedTrip : item));
+      return;
+    }
+    if (tripPreviewDirtyRef.current) {
+      setSaveMessage('Phương án đã được áp dụng trên máy chủ nhưng bạn vừa sửa lịch trình trên màn hình. Hãy tải lại chuyến đi và kiểm tra trước khi lưu tiếp.');
+      return;
+    }
+    applySavedTripLifecycleState(savedTrip, 'Đã áp dụng phương án; bản trước đó được lưu trong danh sách phương án.');
   };
 
   const deleteSavedItinerary = async (saved: SavedItinerary) => {
@@ -1449,9 +1523,7 @@ export default function UrbanAgentPage() {
     try {
       await apiClient.delete(`/api/v2/trips/${saved.tripId}`);
       setSavedItineraries((items) => items.filter((item) => item.tripId !== saved.tripId));
-      if (openedSavedItineraryId === saved.tripId) {
-        setOpenedSavedItineraryId('');
-      }
+      if (openedSavedTripRef.current === saved.tripId) resetTripPlanner();
       setSaveMessage(t.deleteSuccess);
     } catch (error) {
       setSaveMessage(error instanceof Error ? error.message : t.deleteFailed);
@@ -1592,7 +1664,8 @@ export default function UrbanAgentPage() {
     : previewPhase === 'updating'
       ? 'Đang cập nhật lịch trình...'
       : 'Đang tạo lịch trình...';
-  const plannerBusy = previewLoading || recommendationLoading || tripLifecycleLoading || savingItinerary;
+  const plannerBusy = previewLoading || recommendationLoading || tripLifecycleLoading || savingItinerary || Boolean(deletingTripId);
+  const hasUnsavedTripEdits = tripPreviewDirty || Boolean(activeTripPreview && !openedSavedItineraryId);
 
   return (
     <div className="customer-agent min-h-full space-y-6 text-slate-700">
@@ -1628,8 +1701,21 @@ export default function UrbanAgentPage() {
             </div>
           </div>
 
-          <label className="mb-2 block text-sm font-medium text-slate-700">Bạn muốn chuyến đi như thế nào?</label>
+          {(openedSavedItineraryId || activeTripPreview) && (
+            <button
+              type="button"
+              onClick={startNewItinerary}
+              disabled={plannerBusy}
+              className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-teal-700 bg-white px-3 text-sm font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-50"
+            >
+              <Plus size={16} aria-hidden="true" />
+              {t.newTrip}
+            </button>
+          )}
+          <label htmlFor="trip-prompt" className="mb-2 block text-sm font-medium text-slate-700">Bạn muốn chuyến đi như thế nào?</label>
           <textarea
+            id="trip-prompt"
+            ref={tripPromptRef}
             value={query}
             disabled={plannerBusy}
             onChange={(event) => {
@@ -2180,7 +2266,7 @@ export default function UrbanAgentPage() {
             </div>
 
             <div id="saved-trips" className="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              {openedSavedItineraryId && import.meta.env.VITE_TRIP_GRAPH_ENABLED !== 'false' && <TripGraphExplorer key={`${openedSavedItineraryId}:${savedItineraries.find(item => item.tripId === openedSavedItineraryId)?.updatedAt || ''}`} tripId={openedSavedItineraryId} selectedStopId={selectedPreviewStopId} dirty={tripPreviewDirty} onApplied={trip => { if (tripPreviewDirtyRef.current) { setSaveMessage('Phương án đã được áp dụng trên máy chủ nhưng bạn vừa sửa lịch trình trên màn hình. Hãy tải lại chuyến đi và kiểm tra trước khi lưu tiếp.'); return; } applySavedTripLifecycleState(trip as SavedItinerary, 'Đã áp dụng phương án; bản trước đó được lưu trong danh sách phương án.'); }} onSelectStop={(stopId, day) => { setSelectedPreviewDay(day); setSelectedPreviewStopId(stopId); setMobilePreviewView('timeline'); }} />}
+              {openedSavedItineraryId && import.meta.env.VITE_TRIP_GRAPH_ENABLED !== 'false' && <TripGraphExplorer key={`${openedSavedItineraryId}:${savedItineraries.find(item => item.tripId === openedSavedItineraryId)?.updatedAt || ''}`} tripId={openedSavedItineraryId} selectedStopId={selectedPreviewStopId} dirty={tripPreviewDirty} onApplied={onTripOptionApplied} onSelectStop={(stopId, day) => { setSelectedPreviewDay(day); setSelectedPreviewStopId(stopId); setMobilePreviewView('timeline'); }} />}
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-semibold text-slate-950">{t.myTrips}</h2>
@@ -2198,10 +2284,11 @@ export default function UrbanAgentPage() {
                     <button
                       type="button"
                       onClick={() => openSavedItinerary(saved)}
-                      disabled={plannerBusy}
+                      disabled={plannerBusy || openedSavedItineraryId === saved.tripId}
                       className="block w-full text-left disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <div className="font-semibold text-slate-950">{saved.title || saved.query || t.defaultSavedTitle}</div>
+                      {openedSavedItineraryId === saved.tripId && <span className="mt-1 block text-xs font-semibold text-teal-800">{t.currentTrip}</span>}
                       <div className="mt-2 text-sm text-slate-600">
                         {saved.startDate || '--'} · {saved.dayCount || saved.preview?.dayCount || 1} {t.dayUnit} · {saved.updatedAt ? new Date(saved.updatedAt).toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US') : '--'}
                       </div>
@@ -2209,11 +2296,11 @@ export default function UrbanAgentPage() {
                     <div className="mt-3 flex gap-2">
                       <button
                         type="button"
-                        onClick={() => openSavedItinerary(saved)}
+                        onClick={openedSavedItineraryId === saved.tripId ? startNewItinerary : () => openSavedItinerary(saved)}
                         disabled={plannerBusy}
                         className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {t.openTrip}
+                        {openedSavedItineraryId === saved.tripId ? t.closeTrip : t.openTrip}
                       </button>
                       <button
                         type="button"
