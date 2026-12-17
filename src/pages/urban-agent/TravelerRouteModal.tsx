@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from 'react';
 import L from 'leaflet';
-import { Clock3, MapPin, Navigation, Route, TriangleAlert, X } from 'lucide-react';
+import { Clock3, MapPin, Navigation, Route, X } from 'lucide-react';
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
 import {
   buildGoogleMapsDirectionsUrl,
@@ -10,6 +10,7 @@ import {
   type TravelerRouteResult,
 } from './travelerCapabilities';
 import { routeCasingOptions, routeLineOptions } from './routeVisuals';
+import { RouteAdvisories } from './RouteAdvisories';
 
 function numberedIcon(order: number, tone: 'teal' | 'coral' = 'teal') {
   const background = tone === 'coral' ? '#E76F51' : '#0F766E';
@@ -115,8 +116,8 @@ export function TravelerRouteModal({
           </button>
         </header>
 
-        <div className="grid min-h-0 flex-1 grid-rows-[minmax(320px,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1">
-          <div className="relative min-h-[320px] bg-slate-100">
+        <div className="grid min-h-0 flex-1 auto-rows-max overflow-y-auto lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-1 lg:overflow-hidden">
+          <div className="relative isolate h-[320px] overflow-hidden bg-slate-100 lg:h-auto">
             {loading && (
               <div className="absolute inset-x-4 top-4 z-[1000] rounded-xl border border-sky-200 bg-white/95 px-4 py-3 text-sm font-semibold text-sky-800 shadow-sm">
                 Đang tìm tuyến đường phù hợp...
@@ -151,14 +152,14 @@ export function TravelerRouteModal({
             </MapContainer>
           </div>
 
-          <aside className="max-h-72 overflow-y-auto border-t border-slate-200 bg-slate-50 p-4 lg:max-h-none lg:border-l lg:border-t-0">
+          <aside className="space-y-3 border-t border-slate-200 bg-slate-50 p-4 lg:overflow-y-auto lg:border-l lg:border-t-0">
             {error && (
-              <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-800">
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-800">
                 {error}
               </div>
             )}
             {routes.length > 1 && !illustrative && (
-              <div className="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label="Các tuyến đường">
+              <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Các tuyến đường">
                 {routes.map((route, index) => (
                   <button
                     key={`${route.distance}-${index}`}
@@ -188,31 +189,22 @@ export function TravelerRouteModal({
               </div>
             </div>}
 
+            <RouteAdvisories route={selectedRoute} />
+
             {directionsUrl && (
               <a
                 href={directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-teal-800"
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-teal-800"
               >
                 <Navigation size={16} />
                 Mở Google Maps để chỉ đường
               </a>
             )}
 
-            {!illustrative && Boolean(selectedRoute?.esValidation?.warnings?.length) && (
-              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                <h3 className="flex items-center gap-2 font-semibold"><TriangleAlert size={16} /> Lưu ý trên tuyến</h3>
-                <div className="mt-2 space-y-1 leading-6">
-                  {selectedRoute?.esValidation.warnings.slice(0, 5).map((warning, index) => (
-                    <p key={`${warning.message || warning.law}-${index}`}>{warning.message || warning.law || 'Có lưu ý cần kiểm tra trên tuyến.'}</p>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {!illustrative && Boolean(selectedRoute?.steps?.length) && (
-              <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+              <div className="rounded-xl border border-slate-200 bg-white p-3">
                 <h3 className="flex items-center gap-2 font-semibold text-slate-950"><Route size={16} /> Các chặng chính</h3>
                 <div className="mt-3 space-y-2 text-sm leading-6 text-slate-700">
                   {selectedRoute?.steps.slice(0, 10).map((step, index) => (
@@ -226,7 +218,7 @@ export function TravelerRouteModal({
             )}
 
             {illustrative && (
-              <div className="mt-4 space-y-2">
+              <div className="space-y-2">
                 {validStops.map((poi, index) => (
                   <div key={poi.id} className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-700 text-xs font-bold text-white">{index + 1}</span>

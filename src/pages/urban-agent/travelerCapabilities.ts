@@ -9,9 +9,10 @@ export type TravelerRouteResult = {
   illustrative?: boolean;
   esValidation: {
     valid: boolean;
-    warnings: { message?: string; law?: string; severity?: string; location?: { lat: number; lng: number } }[];
+    warnings: { type?: string; message?: string; law?: string; severity?: string; location?: { lat: number; lng: number } }[];
     ruleTrace?: { step?: string; description?: string }[];
-    fuzzyInsights?: { road?: string; label?: string; score?: number }[];
+    fuzzyInsights?: { road?: string; label?: string; score?: number; level?: 'cao' | 'vừa' | 'thấp' }[];
+    roadRules?: { road: string; restriction: string; hours: string[] }[];
     totalRulesChecked?: number;
   };
 };
@@ -82,6 +83,7 @@ export function normalizeTravelerRoute(input: unknown): TravelerRouteResult | nu
       warnings: Array.isArray(validation.warnings) ? validation.warnings : [],
       ruleTrace: Array.isArray(validation.ruleTrace) ? validation.ruleTrace : [],
       fuzzyInsights: Array.isArray(validation.fuzzyInsights) ? validation.fuzzyInsights : [],
+      roadRules: Array.isArray(validation.roadRules) ? validation.roadRules : undefined,
       totalRulesChecked: Number(validation.totalRulesChecked) || 0,
     },
   };

@@ -44,6 +44,7 @@ import {
 } from './travelerCapabilities';
 import { GoogleDiscoveryMap } from './GoogleDiscoveryMap';
 import { routeCasingOptions, routeLineOptions } from './routeVisuals';
+import { RouteAdvisories } from './RouteAdvisories';
 
 const GEOFENCE_RADIUS_M = 45;
 const REVIEW_SKIP_PREFIX = 'danang-poi-review-skip';
@@ -194,12 +195,7 @@ const uiCopy = {
     distance: 'Khoảng cách',
     time: 'Thời gian',
     minutes: 'phút',
-    ai: 'AI',
-    validRoute: 'Hợp lệ',
-    routeWarnings: 'Cảnh báo tuyến',
-    trafficAssessment: 'Đánh giá giao thông',
     routeSteps: 'Hướng dẫn từng bước',
-    noTrafficWarning: 'Chưa có cảnh báo giao thông đáng kể.',
     searchLabel: 'Tìm kiếm địa điểm',
     searchPlaceholder: 'Nhập tên quán, địa điểm hoặc địa chỉ...',
     targetLabel: 'Địa điểm đã chọn',
@@ -291,12 +287,7 @@ const uiCopy = {
     distance: 'Distance',
     time: 'Time',
     minutes: 'min',
-    ai: 'AI',
-    validRoute: 'Valid',
-    routeWarnings: 'Route warnings',
-    trafficAssessment: 'Traffic assessment',
     routeSteps: 'Step-by-step directions',
-    noTrafficWarning: 'No major traffic warning yet.',
     searchLabel: 'Search places',
     searchPlaceholder: 'Enter a venue, place, or address...',
     targetLabel: 'Selected destination',
@@ -1252,7 +1243,7 @@ export function PoiExperienceLayer({
             )}
           </div>
           {pinMode && <div className="flex items-center gap-2 border-t border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"><MousePointer2 size={16} /> {selectedDestination?.source === 'manual_pin' ? ui.pinSelectedHint : ui.pinHint}</div>}
-          <ExpertRoutePanel route={routeResult} copy={ui} loading={routeLoading} />
+          <ExpertRoutePanel route={routeResult} copy={ui} loading={routeLoading} language={language} />
         </div>
 
         <div className="space-y-4">
@@ -1447,7 +1438,7 @@ function StatusPill({ icon, label }: { icon: React.ReactNode; label: string }) {
   );
 }
 
-function ExpertRoutePanel({ route, copy, loading }: { route: ExpertRouteResult | null; copy: PoiExperienceCopy; loading: boolean }) {
+function ExpertRoutePanel({ route, copy, loading, language }: { route: ExpertRouteResult | null; copy: PoiExperienceCopy; loading: boolean; language: 'vi' | 'en' }) {
   if (!route) {
     return (
       <div className="border-t border-slate-200 bg-white p-4">
@@ -1460,70 +1451,21 @@ function ExpertRoutePanel({ route, copy, loading }: { route: ExpertRouteResult |
     );
   }
 
-  const warnings = route.esValidation?.warnings || [];
-  const insights = route.esValidation?.fuzzyInsights || [];
   const steps = route.steps || [];
 
   return (
     <div className="space-y-4 border-t border-slate-200 bg-white p-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <ShieldCheck className="text-cyan-600" size={16} />
-            {copy.routePanelTitle}
-          </div>
-          <p className="mt-1 text-xs text-slate-500">
-            {route.esValidation?.totalRulesChecked ? `${route.esValidation.totalRulesChecked} rules checked` : copy.routePanelHint}
-          </p>
-        </div>
-        <span
-          className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
-            route.esValidation?.valid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-          }`}
-        >
-          {route.esValidation?.valid ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
-          {route.esValidation?.valid ? copy.validRoute : `${warnings.length} ${copy.routeWarnings}`}
-        </span>
+      <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <ShieldCheck className="text-cyan-600" size={16} />
+        {copy.routePanelTitle}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2">
         <RouteMetric icon={<Navigation size={16} />} label={copy.distance} value={formatRouteDistance(route.distance)} />
         <RouteMetric icon={<Clock size={16} />} label={copy.time} value={formatRouteDuration(route.duration, copy)} />
-        <RouteMetric
-          icon={<ShieldCheck size={16} />}
-          label={copy.ai}
-          value={route.esValidation?.valid ? copy.validRoute : `${warnings.length} ${copy.routeWarnings}`}
-        />
       </div>
 
-      {!!warnings.length && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-900">
-            <AlertTriangle size={16} />
-            {copy.routeWarnings}
-          </h3>
-          <div className="space-y-1 text-sm text-amber-800">
-            {warnings.slice(0, 4).map((warning, index) => (
-              <p key={`${warning.message}-${index}`}>{warning.message || warning.law || copy.routeWarnings}</p>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="rounded-xl border border-cyan-200 bg-cyan-50 p-3">
-        <h3 className="mb-2 text-sm font-semibold text-cyan-950">{copy.trafficAssessment}</h3>
-        {insights.length ? (
-          <div className="grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-            {insights.slice(0, 6).map((item, index) => (
-              <p key={`${item.road}-${index}`}>
-                <strong>{item.road || `Segment ${index + 1}`}</strong>: {item.label || copy.noTrafficWarning}
-              </p>
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-slate-600">{copy.noTrafficWarning}</p>
-        )}
-      </div>
+      <RouteAdvisories route={route} language={language} />
 
       {!!steps.length && (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">

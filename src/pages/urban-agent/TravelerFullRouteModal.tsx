@@ -4,6 +4,7 @@ import { AlertTriangle, Car, Clock3, MapPin, Navigation, Route, X } from 'lucide
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from 'react-leaflet';
 import { useTripRoadRoutes, roadRoutePoint, type TripRoadRouteSegment, type TripRoadRouteStop } from './tripRoadRoutes';
 import { ROUTE_VISUALS, routeCasingOptions, routeColorForDay, routeLineOptions } from './routeVisuals';
+import { RouteAdvisories } from './RouteAdvisories';
 
 function routeMarker(order: number, dayNumber: number, selected: boolean) {
   const color = selected ? ROUTE_VISUALS.selected : routeColorForDay(dayNumber);
@@ -75,7 +76,6 @@ export function TravelerFullRouteModal({
   const positions = visibleSegments.flatMap((segment) => segment.path.length ? segment.path : segment.fallbackPath);
 
   if (!open) return null;
-  const warnings = selectedSegment?.route?.esValidation?.warnings || [];
   const steps = selectedSegment?.route?.steps || [];
 
   return (
@@ -109,8 +109,8 @@ export function TravelerFullRouteModal({
           </p>
         )}
 
-        <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_420px]">
-          <div className="relative min-h-[340px] border-b border-slate-200 lg:border-b-0 lg:border-r">
+        <div className="grid min-h-0 flex-1 auto-rows-max overflow-y-auto lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-1 lg:overflow-hidden">
+          <div className="relative isolate min-h-[340px] overflow-hidden border-b border-slate-200 lg:border-b-0 lg:border-r">
             {visibleStops.length ? (
               <MapContainer center={[visibleStops[0].lat, visibleStops[0].lon]} zoom={13} scrollWheelZoom style={{ height: '100%', minHeight: '340px', width: '100%' }}>
                 <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -141,7 +141,7 @@ export function TravelerFullRouteModal({
             {loading && <div className="pointer-events-none absolute left-4 top-4 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-slate-700 shadow">Đang tải các tuyến đường bộ...</div>}
           </div>
 
-          <aside className="min-h-0 overflow-y-auto p-4 sm:p-5">
+          <aside className="min-h-0 p-4 sm:p-5 lg:overflow-y-auto">
             <h3 className="font-semibold text-slate-950">Các chặng</h3>
             <div className="mt-3 space-y-2">
               {visibleSegments.map((segment) => (
@@ -159,7 +159,7 @@ export function TravelerFullRouteModal({
                 <h4 className="font-semibold text-slate-950">{selectedSegment.origin.title} → {selectedSegment.destination.title}</h4>
                 <p className="mt-1 text-sm text-slate-600">{selectedSegment.status === 'road' ? `${distanceText(selectedSegment.route?.distance)} · ${durationText(selectedSegment.route?.duration)}` : selectedSegment.message}</p>
                 {selectedSegment.status === 'fallback' && <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Chưa lấy được tuyến đường bộ cho chặng này. Đường nét đứt chỉ nối hai tọa độ để nhận biết chặng.</p>}
-                {!!warnings.length && <div className="mt-3 space-y-1 text-sm text-amber-900">{warnings.map((warning, index) => <p key={`${warning.message || warning.law}-${index}`}>• {warning.message || warning.law || 'Lưu ý trên tuyến'}</p>)}</div>}
+                <div className="mt-3 empty:hidden"><RouteAdvisories route={selectedSegment.route} /></div>
                 {!!steps.length && <details className="mt-3 text-sm text-slate-700"><summary className="cursor-pointer font-semibold">Hướng dẫn chính</summary><ol className="mt-2 space-y-1">{steps.slice(0, 8).map((step, index) => <li key={index}>{index + 1}. {step.instruction || step.instructions || step.name || 'Tiếp tục theo tuyến'}</li>)}</ol></details>}
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button type="button" disabled={selectedSegment.status !== 'road'} onClick={() => onStartNavigation(selectedSegment)} className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"><Navigation size={15} /> Bắt đầu chỉ đường</button>
