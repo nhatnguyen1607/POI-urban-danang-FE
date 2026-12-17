@@ -64,10 +64,7 @@ export function TripGraphExplorer({ tripId, selectedStopId, onSelectStop, dirty,
     {open && <div className="mt-3 text-sm text-slate-700" aria-live="polite">
       {loading && <p>Đang tải chuyến đi đã lưu…</p>}
       {error && <p role="alert">{error} {optionId && <button type="button" className="text-teal-800 underline" onClick={() => { setLoading(true); setError(''); setOptionId(''); }}>Quay về lịch trình hiện tại</button>}</p>}
-      {showingCurrentGraph && graph && <><p>Đây là bản đã lưu{graph.updatedAt ? ` · cập nhật ${new Date(graph.updatedAt).toLocaleString('vi-VN')}` : ''}. Các thay đổi chưa lưu không xuất hiện ở đây.</p>
-        {graph.needsReplan && <p className="mt-2 text-amber-800">Lịch trình cần được tính lại; thông tin chặng có thể đã cũ.</p>}
-        {graph.option && <p className="mt-2 text-amber-800">Đang xem bản chụp “{graph.option.title}”. Bản đồ phương án bên dưới hiển thị bản đang xem; lịch trình bên trên chỉ đổi khi bạn áp dụng.</p>}
-      </>}
+      {showingCurrentGraph && graph?.needsReplan && <p className="mt-2 text-amber-800">Lịch trình cần tính lại.</p>}
       {graph && (
         <TripGraphView
           nodes={graph.nodes} edges={graph.edges}
@@ -82,8 +79,31 @@ export function TripGraphExplorer({ tripId, selectedStopId, onSelectStop, dirty,
         {graph.nodes.find(node => node.stopId && node.stopId === activeStopId) && <button type="button" disabled={explaining} className="mt-3 text-teal-800 underline disabled:opacity-50" onClick={() => void explain({ stopId: activeStopId, ...(optionId ? { optionId } : {}) })}>Xem lý do của điểm đang chọn</button>}
         {activeStopId && (() => { const leg = graph.nodes.find(node => node.stopId === activeStopId)?.travel; if (!leg) return null; return <p className="mt-2 text-xs text-slate-600">Chặng trước điểm này: {leg.travelTimeKnown && typeof leg.travelDurationMinutes === 'number' ? `${leg.travelDurationMinutes} phút` : 'chưa rõ thời gian'} · {leg.distanceKnown && typeof leg.distanceMeters === 'number' ? `${(leg.distanceMeters / 1000).toFixed(1)} km` : 'chưa rõ khoảng cách'} (ước tính từ bản lưu; không xác nhận giao thông hiện tại).</p>; })()}
         {graph.nodes.some(node => node.stopId === activeStopId) && <details className="mt-3" onToggle={event => setMediaOpen(event.currentTarget.open)}><summary className="cursor-pointer text-teal-800">Ảnh địa điểm</summary>{mediaOpen && <TripPoiMedia key={`${graph.cityId}:${activeStopId}`} poiId={graph.nodes.find(node => node.stopId === activeStopId)?.poiId || activeStopId} cityId={graph.cityId} tripId={tripId} stopId={activeStopId} optionId={optionId} />}</details>}
-        {graph.option && <p className="mt-3 text-xs text-slate-600">Câu hỏi bên dưới sử dụng bản chụp phương án đang xem.</p>}
-        <details className="mt-4 border-t border-slate-200 pt-3"><summary className="cursor-pointer font-semibold">Hỏi về hành trình</summary><form className="mt-3" onSubmit={event => { event.preventDefault(); if (question.trim()) void explain({ question, useAI, ...(optionId ? { optionId } : {}) }); }}><label htmlFor="trip-graph-question" className="font-semibold text-slate-900">Hỏi về {graph.option ? 'phương án đang xem' : 'chuyến đi đã lưu'}</label><p className="mt-1 text-xs text-slate-600">Không dùng AI: hỗ trợ đếm điểm dừng. Chọn một điểm để xem lý do đã lưu.</p><div className="mt-2 flex gap-2"><input id="trip-graph-question" value={question} onChange={event => setQuestion(event.target.value)} maxLength={500} placeholder="Có bao nhiêu điểm dừng?" className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2" /><button type="submit" disabled={explaining || !question.trim()} className="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-50">Hỏi</button></div><label className="mt-2 flex items-start gap-2 text-xs"><input type="checkbox" checked={useAI} onChange={event => setUseAI(event.target.checked)} />Dùng AI ({graph.aiProvider === 'gemini' ? 'Gemini' : 'OpenAI'}) và tra cứu Wikidata. Chỉ bật khi đồng ý gửi dữ liệu theo mô tả dưới đây.</label><details className="mt-2 text-xs text-slate-600"><summary className="cursor-pointer">Dữ liệu gửi đi</summary><p>Gửi câu hỏi, tên, tối đa 20 lý do và nguồn/cảnh báo điểm dừng, tối đa 20 chặng, tổng tuyến và thông tin phương án đang xem tới {graph.aiProvider === 'gemini' ? 'Google Gemini' : 'OpenAI'} để tổng hợp và kiểm tra bằng chứng của câu trả lời. Hệ thống gửi tối đa hai tên điểm tới Wikidata để tìm nguồn công khai; tọa độ được đối chiếu nội bộ, không gửi tới Wikidata.</p></details></form>
+        <details className="mt-4 border-t border-slate-200 pt-3">
+          <summary className="cursor-pointer font-semibold">Hỏi về hành trình</summary>
+          <form className="mt-3" onSubmit={event => {
+            event.preventDefault();
+            if (question.trim()) void explain({ question, useAI, ...(optionId ? { optionId } : {}) });
+          }}>
+            <label htmlFor="trip-graph-question" className="sr-only">
+              {graph.option ? 'Câu hỏi về phương án đang xem' : 'Câu hỏi về chuyến đi đã lưu'}
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="trip-graph-question"
+                value={question}
+                onChange={event => setQuestion(event.target.value)}
+                maxLength={500}
+                placeholder="Có bao nhiêu điểm dừng?"
+                className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2"
+              />
+              <button type="submit" disabled={explaining || !question.trim()} className="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-50">Hỏi</button>
+            </div>
+            <label className="mt-2 flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={useAI} onChange={event => setUseAI(event.target.checked)} />
+              <span>Dùng AI. Gửi câu hỏi và thông tin lịch trình đến {graph.aiProvider === 'gemini' ? 'Gemini' : 'OpenAI'}, tra tên địa điểm trên Wikidata.</span>
+            </label>
+          </form>
         {explaining && <p className="mt-3">Đang tìm thông tin đã lưu…</p>}{explainError && <p className="mt-3" role="alert">{explainError}</p>}{explanation && <div className="mt-3 rounded-xl bg-slate-50 p-3"><p className="font-semibold">{explanation.answer}</p>{explanation.evidence.map((item, index) => item.text && <details key={item.id} className="mt-2"><summary className="cursor-pointer text-teal-800">Nguồn {index + 1}: {item.label || 'Bản lưu chuyến đi'}</summary><p className="mt-1 break-words">{item.text}</p><p className="mt-1 text-xs text-slate-600">{item.source === 'wikidata_poi' ? 'Địa điểm đối chiếu với Wikidata (CC0)' : item.source === 'wikidata_city' ? 'Bối cảnh thành phố từ Wikidata (CC0)' : item.source === 'osrm_route_snapshot' ? 'Tuyến OSRM trong bản lưu' : item.source === 'saved_poi_snapshot' ? 'Thông tin địa điểm trong bản lưu' : item.source === 'saved_option_snapshot' ? 'Bản lưu phương án' : 'Bản lưu lịch trình'}{item.observedAt ? ` · ${new Date(item.observedAt).toLocaleString('vi-VN')}` : ' · Chưa rõ thời điểm'}</p>{item.sourceUrl === 'https://www.openstreetmap.org/copyright' && <a className="mt-1 block text-xs text-teal-800 underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{item.attribution || 'OpenStreetMap contributors'}</a>}{item.sourceUrl && /^https:\/\/www\.wikidata\.org\/wiki\/Q[1-9]\d{0,11}$/.test(item.sourceUrl) && <a className="mt-1 block text-xs text-teal-800 underline" href={item.sourceUrl} target="_blank" rel="noreferrer">Wikidata · CC0</a>}</details>)}{explanation.limitations.map(item => <p key={item} className="mt-2 text-xs text-slate-600">{item}</p>)}</div>}
         </details>
         {!graph.nodes.some(n => n.type === 'stop') && <p className="mt-2">Chuyến đi chưa có điểm dừng.</p>}{graph.truncated && <p>Chỉ hiển thị 100 điểm dừng đầu tiên.</p>}<TripOptions tripId={tripId} selectedOptionId={optionId} dirty={dirty} onApplied={onApplied} onSelectOption={selectOption} /></>}

@@ -2268,10 +2268,7 @@ export default function UrbanAgentPage() {
             <div id="saved-trips" className="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               {openedSavedItineraryId && import.meta.env.VITE_TRIP_GRAPH_ENABLED !== 'false' && <TripGraphExplorer key={`${openedSavedItineraryId}:${savedItineraries.find(item => item.tripId === openedSavedItineraryId)?.updatedAt || ''}`} tripId={openedSavedItineraryId} selectedStopId={selectedPreviewStopId} dirty={tripPreviewDirty} onApplied={onTripOptionApplied} onSelectStop={(stopId, day) => { setSelectedPreviewDay(day); setSelectedPreviewStopId(stopId); setMobilePreviewView('timeline'); }} />}
               <div className="mb-4 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-semibold text-slate-950">{t.myTrips}</h2>
-                  <p className="mt-1 text-sm text-slate-600">Mở lại chuyến đi đã lưu để tiếp tục chỉnh sửa.</p>
-                </div>
+                <h2 className="text-xl font-semibold text-slate-950">{t.myTrips}</h2>
                 {savedTripsLoading && <Loader2 className="animate-spin text-teal-700" size={18} />}
               </div>
               {savedItineraries.length === 0 && <EmptyState text={t.noSavedItineraries} />}
