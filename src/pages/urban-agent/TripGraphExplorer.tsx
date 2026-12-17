@@ -24,7 +24,6 @@ export function TripGraphExplorer({ tripId, selectedStopId, onSelectStop, dirty,
   const selectOption = (id: string) => { if (id === optionId) return; explanationRequest.current += 1; setExplanation(null); setExplainError(''); setExplaining(false); setLoading(true); setError(''); setOptionStopId(''); setOptionId(id); };
   const selectStop = (id: string, day: number) => { if (optionId) setOptionStopId(id); else onSelectStop(id, day); };
   const [mediaOpen, setMediaOpen] = useState(false);
-  const [useAI, setUseAI] = useState(false);
   const explanationRequest = useRef(0);
   async function explain(input: { stopId?: string; question?: string; useAI?: boolean; optionId?: string }) {
     const requestId = ++explanationRequest.current;
@@ -83,7 +82,8 @@ export function TripGraphExplorer({ tripId, selectedStopId, onSelectStop, dirty,
           <summary className="cursor-pointer font-semibold">Hỏi về hành trình</summary>
           <form className="mt-3" onSubmit={event => {
             event.preventDefault();
-            if (question.trim()) void explain({ question, useAI, ...(optionId ? { optionId } : {}) });
+            const text = question.trim();
+            if (text && !explaining) void explain({ question: text, useAI: true, ...(optionId ? { optionId } : {}) });
           }}>
             <label htmlFor="trip-graph-question" className="sr-only">
               {graph.option ? 'Câu hỏi về phương án đang xem' : 'Câu hỏi về chuyến đi đã lưu'}
@@ -97,12 +97,9 @@ export function TripGraphExplorer({ tripId, selectedStopId, onSelectStop, dirty,
                 placeholder="Có bao nhiêu điểm dừng?"
                 className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2"
               />
-              <button type="submit" disabled={explaining || !question.trim()} className="rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-50">Hỏi</button>
+              <button type="submit" aria-describedby="trip-graph-question-data" disabled={explaining || !question.trim()} className="shrink-0 rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-50">Hỏi AI</button>
             </div>
-            <label className="mt-2 flex items-start gap-2 text-sm">
-              <input type="checkbox" className="mt-1" checked={useAI} onChange={event => setUseAI(event.target.checked)} />
-              <span>Dùng AI. Gửi câu hỏi và thông tin lịch trình đến {graph.aiProvider === 'gemini' ? 'Gemini' : 'OpenAI'}, tra tên địa điểm trên Wikidata.</span>
-            </label>
+            <p id="trip-graph-question-data" className="mt-2 text-sm">Gửi câu hỏi và thông tin lịch trình đến {graph.aiProvider === 'gemini' ? 'Gemini' : 'OpenAI'}. Tra tên địa điểm qua Wikidata.</p>
           </form>
         {explaining && <p className="mt-3">Đang tìm thông tin đã lưu…</p>}{explainError && <p className="mt-3" role="alert">{explainError}</p>}{explanation && <div className="mt-3 rounded-xl bg-slate-50 p-3"><p className="font-semibold">{explanation.answer}</p>{explanation.evidence.map((item, index) => item.text && <details key={item.id} className="mt-2"><summary className="cursor-pointer text-teal-800">Nguồn {index + 1}: {item.label || 'Bản lưu chuyến đi'}</summary><p className="mt-1 break-words">{item.text}</p><p className="mt-1 text-xs text-slate-600">{item.source === 'wikidata_poi' ? 'Địa điểm đối chiếu với Wikidata (CC0)' : item.source === 'wikidata_city' ? 'Bối cảnh thành phố từ Wikidata (CC0)' : item.source === 'osrm_route_snapshot' ? 'Tuyến OSRM trong bản lưu' : item.source === 'saved_poi_snapshot' ? 'Thông tin địa điểm trong bản lưu' : item.source === 'saved_option_snapshot' ? 'Bản lưu phương án' : 'Bản lưu lịch trình'}{item.observedAt ? ` · ${new Date(item.observedAt).toLocaleString('vi-VN')}` : ' · Chưa rõ thời điểm'}</p>{item.sourceUrl === 'https://www.openstreetmap.org/copyright' && <a className="mt-1 block text-xs text-teal-800 underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{item.attribution || 'OpenStreetMap contributors'}</a>}{item.sourceUrl && /^https:\/\/www\.wikidata\.org\/wiki\/Q[1-9]\d{0,11}$/.test(item.sourceUrl) && <a className="mt-1 block text-xs text-teal-800 underline" href={item.sourceUrl} target="_blank" rel="noreferrer">Wikidata · CC0</a>}</details>)}{explanation.limitations.map(item => <p key={item} className="mt-2 text-xs text-slate-600">{item}</p>)}</div>}
         </details>
